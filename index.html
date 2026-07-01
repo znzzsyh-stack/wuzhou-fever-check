@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1677ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="两热速查">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>梧州两热核心区域速查</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:#f5f6f8;color:#111}
+.wrap{max-width:860px;margin:0 auto;padding:16px;padding-bottom:32px}
+h1{font-size:22px;margin:8px 0 4px}
+.sub{font-size:14px;color:#666;line-height:1.55;margin-bottom:14px}
+.card{background:#fff;border-radius:16px;padding:15px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:12px}
+label{font-size:14px;font-weight:700;display:block;margin:10px 0 6px}
+input,textarea{width:100%;box-sizing:border-box;font-size:18px;padding:13px;border:1px solid #ddd;border-radius:12px;outline:none;background:#fff}
+textarea{font-size:14px;line-height:1.5;min-height:86px}
+input:focus,textarea:focus{border-color:#1677ff;box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;background:#1677ff;color:white}
+button.gray{background:#6b7280}button.orange{background:#fa8c16}
+.result{margin-top:12px;padding:14px;border-radius:12px;font-size:16px;line-height:1.55}
+.yes{background:#fff1f0;border:1px solid #ffccc7;color:#a8071a}
+.maybe{background:#fffbe6;border:1px solid #ffe58f;color:#ad6800}
+.no{background:#f6ffed;border:1px solid #b7eb8f;color:#237804}
+.info{background:#eef6ff;border:1px solid #bae0ff;color:#0958d9}
+.muted{color:#666;font-size:13px;line-height:1.5;margin-top:8px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;margin:2px;background:#eee;color:#333}
+.zone{border-left:5px solid #ddd;padding-left:10px;margin:12px 0;font-size:14px;line-height:1.65}
+.z1{border-color:#f5222d}.z2{border-color:#1677ff}.z3{border-color:#52c41a}.z4{border-color:#fa8c16}
+.chips span{display:inline-block;background:#f1f3f5;border-radius:999px;padding:6px 9px;margin:4px 3px;font-size:13px}
+.badge{display:inline-block;background:#e6f4ff;color:#0958d9;padding:3px 8px;border-radius:999px;font-size:12px;margin-left:6px}
+.install{background:#111;color:white}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>梧州“两热”核心区域速查 <span class="badge">PWA</span></h1>
+<div class="sub">依据 2026-06-29 梧州市核心区域通知。输入小区/地名/路名/住址关键词，快速提示是否命中核心区域。支持添加到手机主屏幕，首次打开后可离线使用。</div>
+
+<div class="card">
+  <label>输入患者地址 / 小区 / 地名 / 路名</label>
+  <input id="q" placeholder="例如：华融花园3栋 / 下冲 / 富民廉租房 / 新兴市场" autocomplete="off">
+  <button onclick="checkText()">查询</button>
+  <button id="installBtn" class="install" style="display:none">安装到桌面</button>
+  <div id="out" class="result info">请输入地址关键词后查询。</div>
+  <div class="muted">这是“通知文本关键词速查”，不是官方精确电子围栏。边界附近仍需按医院/疾控流程核实。</div>
+</div>
+
+<div class="card">
+  <b>常见快捷词</b>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="card">
+  <details>
+    <summary><b>自定义词库/新增区域</b></summary>
+    <div class="muted">疾控后续新增小区时，把关键词加到下面，每行一个。保存后本机浏览器会记住。</div>
+    <label>额外命中关键词</label>
+    <textarea id="extraWords" placeholder="例如：某某小区&#10;某某市场"></textarea>
+    <button class="orange" onclick="saveExtra()">保存自定义关键词</button>
+    <button class="gray" onclick="clearExtra()">清空自定义关键词</button>
+  </details>
+</div>
+
+<div class="card">
+  <details open>
+    <summary><b>4个区域原始范围摘要</b></summary>
+    <div class="zone z1"><b>区域一：</b>莲湖居东侧、新兴一路、建筑设计院路口、龙山路太阳广场路口、星晴居、丰业·香樟园、逸夫小学以西、三和里、电信下冲小区、上冲、下冲、大山脚、太阳广场及东侧城中村一带。</div>
+    <div class="zone z2"><b>区域二：</b>逸夫小学东南，新兴市场及周边住宅；北抵工厂二路，南至新兴一路，东起莲湖居、汇洋·新兴学府工地一带。</div>
+    <div class="zone z3"><b>区域三：</b>华融花园及周边100米，含嘉洋大厦、兴业花园、恒祥豪苑东侧A6、A7栋、B5栋。</div>
+    <div class="zone z4"><b>区域四：</b>富民街道富民三路原碳素厂及周边，含原碳素厂、富民廉租房、瀚林学府等小区。</div>
+  </details>
+</div>
+
+<div class="card">
+  <b>iPhone 快速调用</b>
+  <div class="muted">Safari 打开部署后的网址 → 分享按钮 → 添加到主屏幕。之后桌面点“ 两热速查 ”即可。</div>
+</div>
+</div>
+
+<script>
+const baseZones=[
+{id:"区域一",keywords:["莲湖居东侧","新兴一路","建筑设计院","建筑设计院路口","龙山路","太阳广场","星晴居","丰业香樟园","丰业·香樟园","香樟园","逸夫小学以西","三和里","电信下冲小区","电信小区","上冲","下冲","大山脚","城中村"],note:"区域一：莲湖居东侧—新兴一路—龙山路太阳广场—星晴居—逸夫小学以西一带。"},
+{id:"区域二",keywords:["逸夫小学东南","新兴市场","工厂二路","汇洋新兴学府","汇洋·新兴学府","新兴学府","新兴市场周边"],note:"区域二：逸夫小学东南、新兴市场及周边住宅，工厂二路至新兴一路之间。"},
+{id:"区域三",keywords:["华融花园","嘉洋大厦","兴业花园","兴业花园住宅小区","恒祥豪苑","A6","A7","B5","恒祥豪苑东侧"],note:"区域三：华融花园及周边100米，含嘉洋大厦、兴业花园、恒祥豪苑东侧A6/A7/B5。"},
+{id:"区域四",keywords:["富民街道","富民三路","原碳素厂","碳素厂","富民廉租房","瀚林学府"],note:"区域四：富民三路原碳素厂及周边，含富民廉租房、瀚林学府等。"}
+];
+const ambiguous=[
+{kw:"逸夫小学",note:"逸夫小学位于区域一/二区相关边界，需结合“以西”或“东南、新兴市场方向”。"},
+{kw:"莲湖居",note:"莲湖居出现在区域一边界和区域二东侧描述，需结合具体门牌/方向。"},
+{kw:"新兴一路",note:"新兴一路是多个区域边界，单独输入路名不能精确判断。"},
+{kw:"龙山路",note:"龙山路位于区域一描述内/边界附近，需结合太阳广场、星晴居、上下冲等。"},
+{kw:"工厂二路",note:"工厂二路是区域二北界，单独输入路名可能在边界附近。"}
+];
+function norm(s){return (s||"").toLowerCase().replace(/\s/g,"").replace(/·/g,"").replace(/栋/g,"").replace(/号/g,"");}
+function getExtra(){return (localStorage.getItem("extraWords")||"").split(/\n|,|，|;/).map(x=>x.trim()).filter(Boolean);}
+function allZones(){const extra=getExtra();const z=JSON.parse(JSON.stringify(baseZones));if(extra.length) z.push({id:"自定义重点词",keywords:extra,note:"命中你自行添加的重点区域关键词。"});return z;}
+function checkTextValue(raw){
+ const q=norm(raw); if(!q) return {type:"info",html:"请输入地址关键词后查询。"};
+ let hits=[]; allZones().forEach(z=>z.keywords.forEach(k=>{if(q.includes(norm(k))||norm(k).includes(q)) hits.push({zone:z,kw:k});}));
+ const amb=ambiguous.filter(a=>q.includes(norm(a.kw))||norm(a.kw).includes(q));
+ const seen=new Set(); hits=hits.filter(h=>{const key=h.zone.id+h.kw;if(seen.has(key))return false;seen.add(key);return true;});
+ if(hits.length){const zoneNames=[...new Set(hits.map(h=>h.zone.id))]; const notes=[...new Set(hits.map(h=>h.zone.note))];
+ return {type:"yes",html:"✅ <b>命中核心区域关键词</b><br>可能属于：<b>"+zoneNames.join("、")+"</b><br>命中词："+hits.map(h=>"<span class='tag'>"+h.kw+"</span>").join("")+"<div class='muted'>"+notes.join("<br>")+"</div>"+(amb.length?"<div class='muted'>⚠️ 边界提示："+amb.map(a=>a.note).join("；")+"</div>":"")};}
+ if(amb.length) return {type:"maybe",html:"⚠️ <b>可能在边界或需补充信息</b><br>"+amb.map(a=>a.note).join("<br>")+"<br>建议追问具体小区、楼栋、门牌或附近标志物。"};
+ return {type:"no",html:"❌ <b>未命中本次通知中的核心区域关键词</b><br>但若患者有发热/蚊媒暴露/相关接触史，仍按你们医院“逢热必检”或现行流程处理。"};
+}
+function checkText(){const r=checkTextValue(document.getElementById("q").value.trim());const out=document.getElementById("out");out.className="result "+r.type;out.innerHTML=r.html;}
+function saveExtra(){localStorage.setItem("extraWords",document.getElementById("extraWords").value);renderChips();alert("已保存到本机浏览器。");}
+function clearExtra(){localStorage.removeItem("extraWords");document.getElementById("extraWords").value="";renderChips();}
+function renderChips(){const arr=[];allZones().forEach(z=>z.keywords.forEach(k=>{if(k.length>=2&&!["A6","A7","B5"].includes(k))arr.push(k)}));document.getElementById("chips").innerHTML=[...new Set(arr)].slice(0,90).map(k=>`<span onclick="document.getElementById('q').value='${k}';checkText()">${k}</span>`).join("");}
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")checkText();});
+document.getElementById("extraWords").value=localStorage.getItem("extraWords")||"";renderChips();
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").style.display="block";});
+document.getElementById("installBtn").addEventListener("click",async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;document.getElementById("installBtn").style.display="none";}});
+</script>
+</body>
+</html>
